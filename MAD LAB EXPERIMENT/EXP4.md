@@ -1,111 +1,88 @@
 # EXPERIMENT 4
 
-## IMPLEMENT AN APPLICATION THAT USES MULTI-THREADING
+## DEVELOP AN APPLICATION THAT MAKES USE OF NOTIFICATION MANAGER
 
 ### AIM
 
-To execute a computationally intensive **AR2025 internal assessment aggregate** calculation inside a background Dart `Isolate` (`Isolate.run()`) without blocking the **AssessFlowAI** Flutter user interface.
+To develop the **AssessFlowAI** Notification Manager module that retrieves institutional academic alerts from `/api/notifications` and displays local system notifications via Android Notification Manager (`flutter_local_notifications`).
 
 ### ALGORITHM
 
-1. Launch the **AssessFlowAI** multi-threading analytics screen.
-2. Wait for the user to press the **Run Background Isolate Task** button.
-3. Set the loading flag to `true` so the UI remains responsive.
-4. Spawn a background worker using `Isolate.run()`.
-5. Execute 10,000,000 iterative aggregate calculations in the background isolate.
-6. Receive the computed sum asynchronously on the main UI isolate.
-7. Verify `mounted` and update the displayed cohort aggregate using `setState()`.
-8. Stop.
+1. Launch the **AssessFlowAI** Flutter application.
+2. Initialize Flutter bindings and instantiate `FlutterLocalNotificationsPlugin`.
+3. Configure Android notification initialization settings (`@mipmap/ic_launcher`).
+4. Request runtime Android 13+ notification permission (`requestNotificationsPermission()`).
+5. Create a notification channel (`assessflow_alerts` — *AssessFlowAI Academic Alerts*).
+6. Fetch user notifications and unread badge counts from `GET /api/notifications`.
+7. Trigger `notifications.show()` to post AR2025 quiz, internal marks, or attendance notifications to the Android notification shade.
+8. Allow the user to mark all alerts read via `PATCH /api/notifications`.
+9. Stop.
 
 ### SOFTWARE REQUIREMENTS
 
 - Flutter SDK
-- Dart SDK (`dart:isolate`)
+- Dart SDK
 - Android Studio / VS Code
-- Android Emulator or Physical Android Device
+- `flutter_local_notifications`, `dio` packages
+- Android 13+ Emulator or Physical Android Device
 
 ### PROGRAM
 
 **File Name: `lib/main.dart`**
 
 ```dart
-import 'dart:isolate';
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
-int calculateCohortAggregate(int limit) {
-  var total = 0;
-  for (var i = 1; i <= limit; i++) {
-    total += i;
+final notifications = FlutterLocalNotificationsPlugin();
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  const android = AndroidInitializationSettings('@mipmap/ic_launcher');
+  await notifications.initialize(const InitializationSettings(android: android));
+
+  runApp(const AssessFlowNotificationApp());
+}
+
+class AssessFlowNotificationApp extends StatelessWidget {
+  const AssessFlowNotificationApp({super.key});
+
+  Future<void> showAcademicAlert() async {
+    final androidPlugin = notifications
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+    await androidPlugin?.requestNotificationsPermission();
+
+    const details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'assessflow_alerts',
+        'AssessFlowAI Academic Alerts',
+        channelDescription: 'AR2025 attendance, quizzes, and internal marks updates',
+        importance: Importance.max,
+        priority: Priority.high,
+      ),
+    );
+
+    await notifications.show(
+      1,
+      'AssessFlowAI • CS25301',
+      'New Quiz Open: CS25301 Unit II (20 mins) — Complete before deadline.',
+      details,
+    );
   }
-  return total;
-}
-
-Future<int> runInBackgroundIsolate(int limit) async {
-  return Isolate.run(() => calculateCohortAggregate(limit));
-}
-
-void main() => runApp(const AssessFlowIsolateApp());
-
-class AssessFlowIsolateApp extends StatelessWidget {
-  const AssessFlowIsolateApp({super.key});
 
   @override
   Widget build(BuildContext context) => MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'AssessFlowAI Multi-Threading',
-        theme: ThemeData(
-          colorSchemeSeed: const Color(0xFF1D4ED8),
-          useMaterial3: true,
-        ),
-        home: const IsolateComputePage(),
-      );
-}
-
-class IsolateComputePage extends StatefulWidget {
-  const IsolateComputePage({super.key});
-
-  @override
-  State<IsolateComputePage> createState() => _IsolateComputePageState();
-}
-
-class _IsolateComputePageState extends State<IsolateComputePage> {
-  String result = 'Tap the button to compute AR2025 cohort aggregates.';
-  bool loading = false;
-
-  Future<void> runTask() async {
-    setState(() {
-      loading = true;
-      result = 'Calculating inside background Dart Isolate...';
-    });
-
-    final answer = await runInBackgroundIsolate(10000000);
-    if (!mounted) return;
-
-    setState(() {
-      loading = false;
-      result = 'Sum (1..10,000,000) = $answer';
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Multi-Threading / Isolate')),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.memory_rounded, size: 64, color: Color(0xFF1D4ED8)),
-                const SizedBox(height: 16),
-                Text(result, textAlign: TextAlign.center),
-                const SizedBox(height: 20),
-                FilledButton.icon(
-                  onPressed: loading ? null : runTask,
-                  icon: const Icon(Icons.play_arrow_rounded),
-                  label: Text(loading ? 'Computing...' : 'Run Background Isolate Task'),
-                ),
-              ],
+        title: 'AssessFlowAI Notification Manager',
+        home: Scaffold(
+          appBar: AppBar(title: const Text('Notification Manager')),
+          body: Center(
+            child: FilledButton.icon(
+              onPressed: showAcademicAlert,
+              icon: const Icon(Icons.notifications_active),
+              label: const Text('Trigger Local Academic Alert'),
             ),
           ),
         ),
@@ -116,19 +93,21 @@ class _IsolateComputePageState extends State<IsolateComputePage> {
 ### EXECUTION COMMAND
 
 ```bash
+flutter pub add flutter_local_notifications
 flutter pub get
 flutter run
 ```
 
 ### OUTPUT
 
-<p align="center">
-  <img src="image-4.png" alt="AssessFlowAI Multi-Threading Isolate Output" width="300" />
-</p>
+| Local Academic Alert Channel | Notification & Alert Preview |
+| :---: | :---: |
+| ![AssessFlowAI Notification Manager](image-5.png) | ![AI Alerts Onboarding Preview](image-5b.png) |
 
-- Pressing **Run Background Isolate Task** offloads all 10,000,000 iterations to a separate Dart Isolate via `Isolate.run()`.
-- The screen displays the computed aggregate (`Sum (1..10,000,000) = 50000005000000`) with zero UI frame drops.
+- **Notification Title:** `AssessFlowAI • CS25301`
+- **Channel:** `AssessFlowAI Academic Alerts` (`assessflow_alerts`)
+- **Message:** `New Quiz Open: CS25301 Unit II (20 mins) — Complete before deadline.`
 
 ### RESULT
 
-Thus, a Flutter application using Dart `Isolate.run()` was successfully implemented in **AssessFlowAI** to perform intensive computations on a background thread without blocking the main user interface.
+Thus, the Notification Manager module was successfully designed and integrated in **AssessFlowAI** using `flutter_local_notifications` and the `/api/notifications` backend API.

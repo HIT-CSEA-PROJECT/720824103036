@@ -31,8 +31,8 @@
 | **01** | Basic Login and Landing Page Creation | Animated Splash, 3-Slide Onboarding & JWT Sign-In | [`EXP1.md`](./MAD%20LAB%20EXPERIMENT/EXP1.md) |
 | **02** | Layout Managers and Event Listeners | Adaptive `NavigationBar`/`NavigationRail`, Theme Switcher & UI Kit | [`EXP2.md`](./MAD%20LAB%20EXPERIMENT/EXP2.md) |
 | **03** | Database Application | `SharedPreferences`, `FlutterSecureStorage` & Prisma/PostgreSQL APIs | [`EXP3.md`](./MAD%20LAB%20EXPERIMENT/EXP3.md) |
-| **04** | Multi-Threading Using Isolates | Background `Isolate.run()` AR2025 Cohort Score Aggregate | [`EXP4.md`](./MAD%20LAB%20EXPERIMENT/EXP4.md) |
-| **05** | Implementation of Notification Manager | `flutter_local_notifications` & `/api/notifications` Alert Channel | [`EXP5.md`](./MAD%20LAB%20EXPERIMENT/EXP5.md) |
+| **04** | Implementation of Notification Manager | `flutter_local_notifications` & `/api/notifications` Alert Channel | [`EXP4.md`](./MAD%20LAB%20EXPERIMENT/EXP4.md) |
+| **05** | Multi-Threading Using Isolates | Background `Isolate.run()` AR2025 Cohort Score Aggregate | [`EXP5.md`](./MAD%20LAB%20EXPERIMENT/EXP5.md) |
 | **06** | Alert Upon Receiving a Message | High-Priority Faculty / Risk Support Incoming Message Alert | [`EXP6.md`](./MAD%20LAB%20EXPERIMENT/EXP6.md) |
 | **07** | Native Application Using GPS Location | Campus Classroom Attendance Geo-Verification via `geolocator` | [`EXP7.md`](./MAD%20LAB%20EXPERIMENT/EXP7.md) |
 | **08** | Mobile Application Making Use of RSS Feed | EdTech & Academic Guidelines RSS Feed Reader (`http` + `xml`) | [`EXP8.md`](./MAD%20LAB%20EXPERIMENT/EXP8.md) |
